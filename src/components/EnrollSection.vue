@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ButtonCta from '@/components/ui/ButtonCta.vue'
+
 interface Step {
   id: number
   heading: string
@@ -46,6 +48,10 @@ const steps: Step[] = [
           <p class="enroll__step-description">{{ step.description }}</p>
         </div>
       </div>
+
+      <div class="enroll__btn">
+        <ButtonCta text="ПОСТУПИТЬ" />
+      </div>
     </div>
   </section>
 </template>
@@ -62,7 +68,7 @@ const steps: Step[] = [
 
   &__content {
     max-width: 800px;
-    margin: 0 auto;
+    margin: 0 auto 30px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -85,6 +91,12 @@ const steps: Step[] = [
     font-size: clamp(14px, 2vw, 16px);
     line-height: 25px;
     color: $color-light-gray;
+  }
+
+  &__btn {
+    max-width: 150px;
+    margin: 0 auto;
+    font-size: 12px !important;
   }
 }
 </style>

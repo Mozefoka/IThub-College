@@ -28,6 +28,7 @@ interface FormData {
   department: string
   grade: string
   contactMethod: string
+  contactMethods: string[]
   consent: boolean
   marketingConsent: boolean
 }
@@ -42,10 +43,12 @@ interface PhoneInputEvent extends Event {
 }
 
 interface Props {
-  btnSize?: 'small' | 'medium' | 'large'
+  variant?: 'default' | 'checkbox'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  variant: 'default',
+})
 
 const emit = defineEmits<{
   (event: 'submit', payload: SubmitPayload): void
@@ -54,17 +57,41 @@ const emit = defineEmits<{
 const grades = [9, 10, 11]
 
 const departments: Department[] = [
-  { value: 'development', label: 'Разработка' },
-  { value: 'marketing', label: 'Маркетинг' },
-  { value: 'management', label: 'Менеджмент' },
+  {
+    value: 'development',
+    label: 'Разработка',
+  },
+  {
+    value: 'marketing',
+    label: 'Маркетинг',
+  },
+  {
+    value: 'management',
+    label: 'Менеджмент',
+  },
 ]
 
 const contactMethods: ContactMethod[] = [
-  { value: 'call', label: 'Позвонить' },
-  { value: 'whatsapp', label: 'WhatsApp' },
-  { value: 'max', label: 'Max' },
-  { value: 'vk', label: 'Вконтакте' },
-  { value: 'telegram', label: 'Telegram' },
+  {
+    value: 'call',
+    label: 'Позвонить',
+  },
+  {
+    value: 'whatsapp',
+    label: 'WhatsApp',
+  },
+  {
+    value: 'max',
+    label: 'Max',
+  },
+  {
+    value: 'vk',
+    label: 'Вконтакте',
+  },
+  {
+    value: 'telegram',
+    label: 'Telegram',
+  },
 ]
 
 const countries: Country[] = [
@@ -141,6 +168,7 @@ const form = reactive<FormData>({
   department: '',
   grade: '',
   contactMethod: 'call',
+  contactMethods: [],
   consent: false,
   marketingConsent: false,
 })
@@ -225,8 +253,13 @@ async function handleSubmit(): Promise<void> {
   try {
     const payload: SubmitPayload = {
       ...form,
+
       phone: `${country.dialCode} ${form.phone}`,
+
       countryCode: country.code,
+
+      contactMethod:
+        props.variant === 'default' ? form.contactMethod : (form.contactMethods[0] ?? ''),
     }
 
     emit('submit', payload)
@@ -247,176 +280,209 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="lead-form" id="lead-form">
-      <form class="lead-form__form" @submit.prevent="handleSubmit">
-        <div class="lead-form__grid">
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="name">Имя и фамилия</label>
-            <input
-              id="name"
-              v-model="form.name"
-              class="lead-form__field"
-              type="text"
-              placeholder="Иван Иванов"
-              required
-            />
-          </div>
+  <section :id="props.variant === 'checkbox' ? 'lead-form-checkbox' : 'lead-form'" class="lead-form">
+    <form
+      class="lead-form__form"
+      :class="{ 'lead-form__container': props.variant === 'checkbox' }"
+      @submit.prevent="handleSubmit"
+    >
+      <div class="lead-form__grid">
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="name"> Имя и фамилия </label>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="email">Почта</label>
-            <input
-              id="email"
-              v-model="form.email"
-              class="lead-form__field"
-              type="email"
-              placeholder="example@mail.ru"
-              required
-            />
-          </div>
+          <input
+            id="name"
+            v-model="form.name"
+            class="lead-form__field"
+            type="text"
+            placeholder="Иван Иванов"
+            required
+          />
+        </div>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="phone">Номер телефона</label>
-            <div class="lead-form__phone">
-              <div ref="countrySelectRef" class="lead-form__country">
-                <button
-                  class="lead-form__country-button"
-                  type="button"
-                  :aria-expanded="countryDropdownOpen"
-                  @click="toggleCountry"
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="email"> Почта </label>
+
+          <input
+            id="email"
+            v-model="form.email"
+            class="lead-form__field"
+            type="email"
+            placeholder="example@mail.ru"
+            required
+          />
+        </div>
+
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="phone"> Номер телефона </label>
+
+          <div class="lead-form__phone">
+            <div ref="countrySelectRef" class="lead-form__country">
+              <button
+                class="lead-form__country-button"
+                type="button"
+                :aria-expanded="countryDropdownOpen"
+                @click="toggleCountry"
+              >
+                <img :src="country.flag" class="lead-form__flag" alt="Флаг" />
+
+                <span
+                  class="lead-form__chevron"
+                  :class="{
+                    'lead-form__chevron--open': countryDropdownOpen,
+                  }"
                 >
-                  <img :src="country.flag" class="lead-form__flag" alt="Флаг" />
+                  ▾
+                </span>
+              </button>
 
-                  <span
-                    class="lead-form__chevron"
-                    :class="{
-                      'lead-form__chevron--open': countryDropdownOpen,
-                    }"
-                  >
-                    ▾
+              <ul v-if="countryDropdownOpen" class="lead-form__dropdown">
+                <li
+                  v-for="item in countries"
+                  :key="item.code"
+                  class="lead-form__country-option"
+                  :class="{
+                    'lead-form__country-option--active': item.code === country.code,
+                  }"
+                  @click="selectCountry(item)"
+                >
+                  <img :src="item.flag" class="lead-form__flag" alt="Флаг" />
+
+                  <span class="lead-form__country-name">
+                    {{ item.name }}
                   </span>
-                </button>
 
-                <ul v-if="countryDropdownOpen" class="lead-form__dropdown">
-                  <li
-                    v-for="item in countries"
-                    :key="item.code"
-                    class="lead-form__country-option"
-                    :class="{
-                      'lead-form__country-option--active': item.code === country.code,
-                    }"
-                    @click="selectCountry(item)"
-                  >
-                    <img :src="item.flag" class="lead-form__flag" alt="Флаг" />
-
-                    <span class="lead-form__country-name">
-                      {{ item.name }}
-                    </span>
-
-                    <span class="lead-form__country-dial">
-                      {{ item.dialCode }}
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <input
-                id="phone"
-                v-model="form.phone"
-                class="lead-form__phone-input"
-                type="tel"
-                :placeholder="phonePlaceholder"
-                required
-                @input="maskPhone"
-                @focus="closeCountryDropdown"
-              />
+                  <span class="lead-form__country-dial">
+                    {{ item.dialCode }}
+                  </span>
+                </li>
+              </ul>
             </div>
-          </div>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="telegram">Telegram</label>
             <input
-              id="telegram"
-              v-model="form.telegram"
-              class="lead-form__field"
-              type="text"
-              placeholder="@username"
+              id="phone"
+              v-model="form.phone"
+              class="lead-form__phone-input"
+              type="tel"
+              :placeholder="phonePlaceholder"
+              required
+              @input="maskPhone"
+              @focus="closeCountryDropdown"
             />
           </div>
+        </div>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="department">Выбери кафедру</label>
-            <select
-              id="department"
-              v-model="form.department"
-              class="lead-form__field lead-form__select"
-              required
-            >
-              <option value="">Дизайн</option>
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="telegram"> Telegram </label>
 
-              <option v-for="dept in departments" :key="dept.value" :value="dept.value">
-                {{ dept.label }}
-              </option>
-            </select>
-          </div>
+          <input
+            id="telegram"
+            v-model="form.telegram"
+            class="lead-form__field"
+            type="text"
+            placeholder="@username"
+          />
+        </div>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="grade">Выбери класс</label>
-            <select
-              id="grade"
-              v-model="form.grade"
-              class="lead-form__field lead-form__select"
-              required
-            >
-              <option value="">8 класс</option>
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="department"> Выбери кафедру </label>
 
-              <option v-for="grade in grades" :key="grade" :value="grade">{{ grade }} класс</option>
-            </select>
-          </div>
+          <select
+            id="department"
+            v-model="form.department"
+            class="lead-form__field lead-form__select"
+            required
+          >
+            <option value="">Дизайн</option>
 
-          <div class="lead-form__group">
-            <label class="lead-form__label" for="contactMethod">Как с вами связаться?</label>
-            <select
-              id="contactMethod"
-              v-model="form.contactMethod"
-              class="lead-form__field lead-form__select"
-            >
-              <option v-for="method in contactMethods" :key="method.value" :value="method.value">
+            <option v-for="dept in departments" :key="dept.value" :value="dept.value">
+              {{ dept.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="lead-form__group">
+          <label class="lead-form__label" for="grade"> Выбери класс </label>
+
+          <select
+            id="grade"
+            v-model="form.grade"
+            class="lead-form__field lead-form__select"
+            required
+          >
+            <option value="">8 класс</option>
+
+            <option v-for="grade in grades" :key="grade" :value="grade">{{ grade }} класс</option>
+          </select>
+        </div>
+
+        <div class="lead-form__group lead-form__contact">
+          <span class="lead-form__label"> Как с вами связаться? </span>
+
+          <select
+            v-if="props.variant === 'default'"
+            id="contactMethod"
+            v-model="form.contactMethod"
+            class="lead-form__field lead-form__select"
+          >
+            <option v-for="method in contactMethods" :key="method.value" :value="method.value">
+              {{ method.label }}
+            </option>
+          </select>
+
+          <div v-else class="lead-form__contact-list">
+            <label v-for="method in contactMethods" :key="method.value" class="lead-form__checkbox">
+              <input v-model="form.contactMethods" type="checkbox" :value="method.value" />
+
+              <span class="lead-form__checkbox-box"></span>
+
+              <span class="lead-form__checkbox-text">
                 {{ method.label }}
-              </option>
-            </select>
+              </span>
+            </label>
           </div>
         </div>
+      </div>
 
-        <div class="lead-form__consents">
-          <label class="lead-form__consent">
-            <input v-model="form.consent" type="checkbox" required />
+      <div class="lead-form__consents">
+        <label class="lead-form__consent">
+          <input v-model="form.consent" type="checkbox" required />
 
-            <span class="lead-form__consent-text">
-              Я даю согласие на обработку своих персональных данных*
-            </span>
-          </label>
+          <span class="lead-form__consent-text">
+            Отправляя форму, я выражаю намерение на получение консультации по поступлению и
+            заключению договора об оказании образовательных услуг
+          </span>
+        </label>
 
-          <label class="lead-form__consent">
-            <input v-model="form.marketingConsent" type="checkbox" />
+        <label class="lead-form__consent">
+          <input v-model="form.marketingConsent" type="checkbox" />
 
-            <span class="lead-form__consent-text">
-              Согласен/а на получение маркетинговых рассылок
-            </span>
-          </label>
-        </div>
+          <span class="lead-form__consent-text">
+            Я <a href="#">согласен</a> на получение информационных, новостных и рекламных рассылок
+            по сетям электросвязи (email, SMS, мессенджеры)
+          </span>
+        </label>
+      </div>
 
-        <div class="lead-form__submit">
-          <ButtonCta type="submit" :disabled="submitting" text="ПОСТУПИТЬ" :size="props.btnSize">
-            {{ submitting ? 'Отправка...' : 'ПОСТУПИТЬ' }}
-          </ButtonCta>
-        </div>
-      </form>
+      <div class="lead-form__submit">
+        <ButtonCta type="submit" :disabled="submitting" text="ПОСТУПИТЬ">
+          {{ submitting ? 'Отправка...' : 'ПОСТУПИТЬ' }}
+        </ButtonCta>
+      </div>
+    </form>
   </section>
 </template>
 
 <style lang="scss" scoped>
 .lead-form {
   font-family: 'Inter', Arial, sans-serif;
+
+  &__container {
+    max-width: 1350px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 15px;
+  }
 
   &__form {
     display: flex;
@@ -465,9 +531,65 @@ onBeforeUnmount(() => {
     padding: 15px 25px;
     appearance: none;
     cursor: pointer;
+
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'><path d='M1 1L7 7L13 1' stroke='%23a8a8ac' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+
     background-repeat: no-repeat;
     background-position: right 25px center;
+  }
+
+  &__contact {
+    @media (min-width: 600px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  &__checkbox input {
+    pointer-events: none;
+    appearance: none;
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    border: 2px solid $color-purple;
+    opacity: 0.5;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+
+    &:checked {
+      border-color: $color-purple;
+      opacity: 1;
+
+      &::before {
+        content: '';
+        width: 6px;
+        height: 10px;
+        border-right: 2px solid $color-purple;
+        border-bottom: 2px solid $color-purple;
+        transform: rotate(45deg) translate(-1px, -1px);
+      }
+    }
+  }
+
+  &__checkbox-text {
+    line-height: 1.3;
   }
 
   &__phone {
@@ -551,6 +673,10 @@ onBeforeUnmount(() => {
     text-overflow: ellipsis;
   }
 
+  &__country-dial {
+    flex-shrink: 0;
+  }
+
   &__phone-input {
     width: 100%;
     color: $color-white;
@@ -566,7 +692,7 @@ onBeforeUnmount(() => {
 
   &__consent {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     cursor: pointer;
 
@@ -575,10 +701,9 @@ onBeforeUnmount(() => {
       display: grid;
       place-content: center;
       flex-shrink: 0;
-      width: 20px;
-      height: 20px;
+      width: 15px;
+      height: 15px;
       border: 2px solid $color-purple;
-      border-radius: 4px;
       opacity: 0.5;
       cursor: pointer;
       transition:
@@ -599,18 +724,16 @@ onBeforeUnmount(() => {
         }
       }
     }
+
+    a {
+      display: inline-block;
+      text-decoration: underline;
+      color: $color-purple;
+    }
   }
 
   &__consent-text {
     line-height: 1.5;
-  }
-
-  &__submit {
-    max-width: 265px;
-
-    @media (max-width: 959px) {
-      max-width: 100%;
-    }
   }
 }
 </style>

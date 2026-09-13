@@ -15,6 +15,8 @@ import StudentsImpressions from '@/components/StudentsImpressions.vue'
 import CollegeBenefits from '@/components/CollegeBenefits.vue'
 import NewsSection from '@/components/NewsSection.vue'
 import SocialMedia from '@/components/SocialMedia.vue'
+import BaseFaq from '@/components/BaseFaq.vue'
+import LeadForm from '@/components/LeadForm.vue'
 </script>
 
 <template>
@@ -34,6 +36,8 @@ import SocialMedia from '@/components/SocialMedia.vue'
   <CollegeBenefits />
   <NewsSection />
   <SocialMedia />
+  <BaseFaq />
+  <LeadForm variant="checkbox" />
 </template>
 
 <style lang="scss" scoped></style>

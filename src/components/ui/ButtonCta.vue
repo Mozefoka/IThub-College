@@ -2,15 +2,33 @@
 interface ButtonProps {
   text: string
   size?: 'large' | 'medium' | 'small'
+  form?: boolean
 }
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   size: 'medium',
 })
+
+const scrollToLeadForm = () => {
+  document.getElementById('lead-form-checkbox')?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  })
+}
 </script>
 
 <template>
-  <button class="button-cta" :class="[`button-cta--${props.size}`]">
+  <button v-if="form" type="submit" class="button-cta" :class="[`button-cta--${props.size}`]">
+    {{ props.text }}
+  </button>
+
+  <button
+    v-else
+    type="button"
+    class="button-cta"
+    :class="[`button-cta--${props.size}`]"
+    @click="scrollToLeadForm"
+  >
     {{ props.text }}
   </button>
 </template>

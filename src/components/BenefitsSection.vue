@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ButtonCta from '@/components/ui/ButtonCta.vue'
 
 interface Benefit {
   id: number
@@ -66,9 +65,7 @@ const benefits: Benefit[] = [
             опыт, который многие получают только после первого трудоустройства.
           </p>
 
-          <div class="benefits__btn">
-            <ButtonCta text="УЗНАТЬ БОЛЬШЕ" />
-          </div>
+          <a href="#" class="benefits__btn">УЗНАТЬ БОЛЬШЕ</a>
         </div>
 
         <div class="benefits__group">
@@ -226,7 +223,13 @@ const benefits: Benefit[] = [
   }
 
   &__btn {
-    max-width: 200px;
+    max-width: 150px;
+    padding: 15px;
+    font-weight: 600;
+    font-size: 12px;
+    border-radius: 10px;
+    background-color: $color-purple;
+    text-align: center;
 
     @media (max-width: 959px) {
       max-width: 300px;
