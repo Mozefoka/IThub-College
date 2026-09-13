@@ -14,6 +14,7 @@ import VibeSection from '@/components/VibeSection.vue'
 import StudentsImpressions from '@/components/StudentsImpressions.vue'
 import CollegeBenefits from '@/components/CollegeBenefits.vue'
 import NewsSection from '@/components/NewsSection.vue'
+import SocialMedia from '@/components/SocialMedia.vue'
 </script>
 
 <template>
@@ -32,6 +33,7 @@ import NewsSection from '@/components/NewsSection.vue'
   <StudentsImpressions />
   <CollegeBenefits />
   <NewsSection />
+  <SocialMedia />
 </template>
 
 <style lang="scss" scoped></style>

@@ -176,6 +176,7 @@ const breakpoints = {
   position: relative;
   padding: 80px 15px;
   overflow: hidden;
+  margin-bottom: $margin-bottom;
 
   &__title {
     text-align: center;
