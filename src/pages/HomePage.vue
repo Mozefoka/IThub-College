@@ -12,6 +12,8 @@ import StudentHelp from '@/components/StudentHelp.vue'
 import EnrollSection from '@/components/EnrollSection.vue'
 import VibeSection from '@/components/VibeSection.vue'
 import StudentsImpressions from '@/components/StudentsImpressions.vue'
+import CollegeBenefits from '@/components/CollegeBenefits.vue'
+import NewsSection from '@/components/NewsSection.vue'
 </script>
 
 <template>
@@ -28,6 +30,8 @@ import StudentsImpressions from '@/components/StudentsImpressions.vue'
   <EnrollSection />
   <VibeSection />
   <StudentsImpressions />
+  <CollegeBenefits />
+  <NewsSection />
 </template>
 
 <style lang="scss" scoped></style>

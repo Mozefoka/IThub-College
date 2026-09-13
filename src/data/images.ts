@@ -39,6 +39,8 @@ import students2 from '@/assets/images/students2.webp'
 import students3 from '@/assets/images/students3.png'
 import roman from '@/assets/images/roman.webp'
 import оченьКрутойЧувак from '@/assets/images/очень_крутой_чувак.png'
+import cybersport from '@/assets/images/cybersport.webp'
+import calligraphy from '@/assets/images/calligraphy.webp'
 
 export const icons = {
   badge,
@@ -84,4 +86,6 @@ export const images = {
   students3,
   оченьКрутойЧувак,
   roman,
+  cybersport,
+  calligraphy,
 }
