@@ -5,6 +5,8 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import AutoImport from 'unplugin-auto-import/vite'
 
 export default defineConfig({
+  base: '/IThub-College/',
+
   css: {
     preprocessorOptions: {
       scss: {
